@@ -57,7 +57,7 @@ jobs:
         run: |
           echo "WEB_API_KEY=$(docker compose exec -T api node dist/keys.js web)" >> .env
           docker compose up -d --wait web
-          curl -sf http://localhost:3001/ | grep -q "What customers say"
+          curl -sf http://localhost:3001/ | grep -q "No surveys yet"
       - name: Alert rules loaded and worker metrics scraped
         run: |
           for i in $(seq 1 20); do
