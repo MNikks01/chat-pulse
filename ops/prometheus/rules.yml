@@ -1,0 +1,16 @@
+groups:
+  - name: latency
+    rules:
+      - record: route:http_request_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m])))
+      - record: route:http_request_duration_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m])))
+      - record: job:http_requests:error_ratio_5m
+        expr: sum by (job) (rate(http_request_duration_seconds_count{status_code=~"5.."}[5m])) / clamp_min(sum by (job) (rate(http_request_duration_seconds_count[5m])), 1e-9)
+  - name: feedback
+    rules:
+      - record: whatsapp:send_failure_ratio_15m
+        expr: sum(rate(whatsapp_messages_total{direction="out",status=~"failed|unconfirmed"}[15m])) / clamp_min(sum(rate(whatsapp_messages_total{direction="out",status=~"sent|failed|unconfirmed"}[15m])), 1e-9)
+      # The share Meta accepted but could not deliver: wrong numbers, opt-outs, paused templates.
+      - record: whatsapp:undelivered_ratio_1h
+        expr: sum(rate(whatsapp_messages_total{direction="out",status="webhook_failed"}[1h])) / clamp_min(sum(rate(whatsapp_messages_total{direction="out",status=~"webhook_failed|webhook_delivered"}[1h])), 1e-9)
